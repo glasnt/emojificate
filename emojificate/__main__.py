@@ -1,7 +1,7 @@
 import sys
 import click
 
-from .filter import emojificate
+from .filter import TWITTER_CDN, emojificate
 from .defaults import DEFAULT_CSS_CLASS, DEFAULT_FILETYPE
 
 
@@ -13,9 +13,10 @@ from .defaults import DEFAULT_CSS_CLASS, DEFAULT_FILETYPE
 @click.option(
     "--css-class", help="CSS class to use for images", default=DEFAULT_CSS_CLASS
 )
-def cli(input_string, filetype, css_class):
+@click.option("--cdn", help="Twemoji CDN base URL", default=TWITTER_CDN)
+def cli(input_string, filetype, css_class, cdn):
     """emojificate.py -- turns text with emoji into text with accessible emoji"""
-    print(emojificate(input_string, filetype=filetype.lower(), css_class=css_class))
+    print(emojificate(input_string, filetype=filetype.lower(), css_class=css_class, cdn=cdn))
 
 
 if __name__ == "__main__":

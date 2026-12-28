@@ -1,4 +1,5 @@
 import unicodedata
+from html import escape
 from grapheme import graphemes
 import emoji
 import requests
@@ -34,7 +35,7 @@ def get_best_name(char):
     return shortcode.replace(":", "").replace("_", " ").replace("selector", "").title()
 
 
-def convert(char, filetype, css_class):
+def convert(char, filetype, css_class, cdn=TWITTER_CDN):
     def tag(a, b):
         return '%s="%s"' % (a, b)
 
@@ -55,17 +56,15 @@ def convert(char, filetype, css_class):
             # Is probably a grapheme
             name = get_best_name(char)
 
-    src = TWITTER_CDN
-    src += TWITTER_TYPE[filetype]
-
-    src = src.format(codepoint=codepoint(["{cp:x}".format(cp=ord(c)) for c in char]))
+    code = codepoint(["{cp:x}".format(cp=ord(c)) for c in char])
+    src = cdn.rstrip("/") + TWITTER_TYPE[filetype].format(codepoint=code)
 
     # If twitter doesn't have an image for it, pretend it's not an emoji.
     if valid_src(src):
         return "".join(
             [
                 "<img",
-                tag(" src", src),
+                tag(" src", escape(src)),
                 tag(" class", css_class),
                 tag(" alt", char),
                 tag(" title", name),
@@ -77,5 +76,5 @@ def convert(char, filetype, css_class):
         return char
 
 
-def emojificate(string, filetype="png", css_class="emojificate"):
-    return "".join(convert(ch, filetype, css_class) for ch in graphemes(string))
+def emojificate(string, filetype="png", css_class="emojificate", cdn=TWITTER_CDN):
+    return "".join(convert(ch, filetype, css_class, cdn) for ch in graphemes(string))
