@@ -43,3 +43,20 @@ def test_python_39_char():
 @pytest.mark.skipif(sys.version_info.minor < 10, reason="requires Python 3.10 or higher")
 def test_python_310_char():
     valid(PYTHON_310)
+
+
+@pytest.mark.parametrize(
+    "filetype, path", [("png", "72x72/1f49c.png"), ("svg", "svg/1f49c.svg")]
+)
+def test_custom_cdn(monkeypatch, filetype, path):
+    checked = []
+
+    def available(url):
+        checked.append(url)
+        return True
+
+    monkeypatch.setattr("emojificate.filter.valid_src", available)
+    base = "https://example.org/assets/"
+    result = emojificate("💜", filetype=filetype, cdn=base)
+    assert checked == [base + path]
+    assert f'src="{base}{path}"' in result

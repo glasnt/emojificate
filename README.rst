@@ -36,6 +36,13 @@ To convert a string from the command line::
 Change the class with ``--css-class`` (default "emojificate"). To get SVG instead of PNG, use ``--filetype svg``.
 
 
+To serve images from your own Twemoji mirror, pass the base URL as
+``--cdn https://example.org/assets`` or ``cdn="https://example.org/assets"``
+in Python. In Django, set ``EMOJIFICATE_CDN`` in ``settings.py``.
+The mirror must serve ``72x72/<codepoint>.png`` and/or ``svg/<codepoint>.svg``
+and support HEAD requests.
+
+
 Or, if you've got a Django project, put ``emojificate`` into your ``INSTALLED_APPS``, and then use the following in a template::
 
     {% load emojificate %}
